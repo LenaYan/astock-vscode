@@ -1,0 +1,84 @@
+{
+  "name": "astock-vscode",
+  "displayName": "A股行情助手",
+  "description": "在 VS Code 侧边栏实时查看 A 股市场个股行情",
+  "version": "1.0.0",
+  "publisher": "astock",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "astockWatcher",
+          "name": "A股行情",
+          "icon": "$(graph)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "astock.addStock",
+        "title": "添加股票",
+        "icon": "$(add)"
+      },
+      {
+        "command": "astock.removeStock",
+        "title": "删除股票",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "astock.refresh",
+        "title": "刷新行情",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "astock.addStock",
+          "when": "view == astockWatcher",
+          "group": "navigation"
+        },
+        {
+          "command": "astock.refresh",
+          "when": "view == astockWatcher",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "astock.removeStock",
+          "when": "view == astockWatcher && viewItem == stock",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "A股行情助手",
+      "properties": {
+        "astock.colorTheme": {
+          "type": "string",
+          "enum": ["redGreen", "plain"],
+          "enumDescriptions": ["红涨绿跌（涨红跌绿）", "默认文字颜色（不区分涨跌）"],
+          "default": "redGreen",
+          "description": "涨跌颜色主题"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.3.0"
+  }
+}
