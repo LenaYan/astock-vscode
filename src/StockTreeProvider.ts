@@ -20,6 +20,7 @@ export class StockTreeProvider
 
   private cache = new Map<string, StockQuote>();
   private timer: ReturnType<typeof setInterval> | undefined;
+  private cancelled = false;
 
   constructor(private readonly storage: StockStorage) {}
 
@@ -27,7 +28,7 @@ export class StockTreeProvider
     return element;
   }
 
-  getChildren(): StockItem[] {
+  getChildren(_element?: StockItem): StockItem[] {
     const theme = vscode.workspace
       .getConfiguration('astock')
       .get<string>('colorTheme', 'redGreen') as 'redGreen' | 'plain';
@@ -41,20 +42,26 @@ export class StockTreeProvider
   }
 
   async refresh(): Promise<void> {
+    await Promise.resolve(); // yield so stopAutoRefresh() can cancel before fetching
     const codes = this.storage.getWatchlist();
-    if (codes.length > 0) {
+    if (codes.length > 0 && !this.cancelled) {
       const quotes = await fetchQuotes(codes);
       quotes.forEach((quote, code) => this.cache.set(code, quote));
     }
-    this._onDidChangeTreeData.fire(undefined);
+    if (!this.cancelled) {
+      this._onDidChangeTreeData.fire(undefined);
+    }
   }
 
   startAutoRefresh(): void {
+    this.stopAutoRefresh();
+    this.cancelled = false;
     void this.refresh();
     this.timer = setInterval(() => void this.refresh(), 5000);
   }
 
   stopAutoRefresh(): void {
+    this.cancelled = true;
     if (this.timer !== undefined) {
       clearInterval(this.timer);
       this.timer = undefined;
