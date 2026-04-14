@@ -3,9 +3,9 @@ import * as vscode from 'vscode';
 const WATCHLIST_KEY = 'astock.watchlist';
 
 const DEFAULT_WATCHLIST = [
-  'sh600519', // 贵州茅台
-  'sz000858', // 五粮液
-  'sz300750', // 宁德时代
+  'sh600519', // Kweichow Moutai
+  'sz000858', // Wuliangye
+  'sz300750', // CATL
 ];
 
 export class StockStorage {

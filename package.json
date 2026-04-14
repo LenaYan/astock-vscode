@@ -1,7 +1,7 @@
 {
   "name": "astock-vscode",
-  "displayName": "A股行情助手",
-  "description": "在 VS Code 侧边栏实时查看 A 股市场个股行情",
+  "displayName": "A-Share Market Watcher",
+  "description": "Track A-share stock quotes in the VS Code sidebar",
   "version": "1.0.0",
   "publisher": "astock",
   "engines": { "vscode": "^1.85.0" },
@@ -13,7 +13,7 @@
       "explorer": [
         {
           "id": "astockWatcher",
-          "name": "A股行情",
+          "name": "A-Share Quotes",
           "icon": "$(graph)"
         }
       ]
@@ -21,17 +21,17 @@
     "commands": [
       {
         "command": "astock.addStock",
-        "title": "添加股票",
+        "title": "Add Stock",
         "icon": "$(add)"
       },
       {
         "command": "astock.removeStock",
-        "title": "删除股票",
+        "title": "Remove Stock",
         "icon": "$(trash)"
       },
       {
         "command": "astock.refresh",
-        "title": "刷新行情",
+        "title": "Refresh Quotes",
         "icon": "$(refresh)"
       }
     ],
@@ -57,20 +57,21 @@
       ]
     },
     "configuration": {
-      "title": "A股行情助手",
+      "title": "A-Share Market Watcher",
       "properties": {
         "astock.colorTheme": {
           "type": "string",
           "enum": ["redGreen", "plain"],
-          "enumDescriptions": ["红涨绿跌（涨红跌绿）", "默认文字颜色（不区分涨跌）"],
+          "enumDescriptions": ["Red for gain, green for loss", "Default text color without gain/loss coloring"],
           "default": "redGreen",
-          "description": "涨跌颜色主题"
+          "description": "Quote color theme"
         }
       }
     }
   },
   "scripts": {
     "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
     "test": "jest"
   },
   "devDependencies": {

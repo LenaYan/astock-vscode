@@ -19,7 +19,7 @@ function makeContext(initial: string[] = []) {
 }
 
 describe('StockStorage', () => {
-  it('getWatchlist 为空时返回默认预设股票', () => {
+  it('returns the default preset watchlist when storage is empty', () => {
     const ctx = makeContext();
     const storage = new StockStorage(ctx);
     const list = storage.getWatchlist();
@@ -27,13 +27,13 @@ describe('StockStorage', () => {
     expect(list[0]).toMatch(/^(sh|sz|bj)\d{6}$/);
   });
 
-  it('getWatchlist 返回已保存的列表', () => {
+  it('returns the saved watchlist', () => {
     const ctx = makeContext(['sh600519', 'sz000858']);
     const storage = new StockStorage(ctx);
     expect(storage.getWatchlist()).toEqual(['sh600519', 'sz000858']);
   });
 
-  it('add 将新股票追加到末尾', async () => {
+  it('appends a new stock to the end of the list', async () => {
     const ctx = makeContext(['sh600519']);
     const storage = new StockStorage(ctx);
     await storage.add('sz000858');
@@ -43,14 +43,14 @@ describe('StockStorage', () => {
     );
   });
 
-  it('add 不重复添加已存在的股票', async () => {
+  it('does not add a duplicate stock', async () => {
     const ctx = makeContext(['sh600519']);
     const storage = new StockStorage(ctx);
     await storage.add('sh600519');
     expect(ctx.globalState.update).not.toHaveBeenCalled();
   });
 
-  it('remove 删除指定股票', async () => {
+  it('removes the specified stock', async () => {
     const ctx = makeContext(['sh600519', 'sz000858']);
     const storage = new StockStorage(ctx);
     await storage.remove('sh600519');
@@ -60,7 +60,7 @@ describe('StockStorage', () => {
     );
   });
 
-  it('reorder 更新完整顺序', async () => {
+  it('replaces the full watchlist order', async () => {
     const ctx = makeContext(['sh600519', 'sz000858', 'sz300750']);
     const storage = new StockStorage(ctx);
     await storage.reorder(['sz300750', 'sh600519', 'sz000858']);
@@ -70,13 +70,13 @@ describe('StockStorage', () => {
     );
   });
 
-  it('has 已存在返回 true', () => {
+  it('returns true when a stock exists', () => {
     const ctx = makeContext(['sh600519']);
     const storage = new StockStorage(ctx);
     expect(storage.has('sh600519')).toBe(true);
   });
 
-  it('has 不存在返回 false', () => {
+  it('returns false when a stock does not exist', () => {
     const ctx = makeContext(['sh600519']);
     const storage = new StockStorage(ctx);
     expect(storage.has('sz000858')).toBe(false);

@@ -19,9 +19,9 @@ export class StockItem extends vscode.TreeItem {
       this.description = `${quote.currentPrice.toFixed(2)}  ${sign}${quote.changePercent.toFixed(2)}%`;
       this.tooltip = new vscode.MarkdownString(
         `**${quote.name}** (${code})\n\n` +
-        `当前价：${quote.currentPrice.toFixed(2)}\n\n` +
-        `涨跌幅：${sign}${quote.changePercent.toFixed(2)}%\n\n` +
-        `更新：${new Date(quote.updatedAt).toLocaleTimeString()}`
+        `Current: ${quote.currentPrice.toFixed(2)}\n\n` +
+        `Change: ${sign}${quote.changePercent.toFixed(2)}%\n\n` +
+        `Updated: ${new Date(quote.updatedAt).toLocaleTimeString()}`
       );
 
       if (colorTheme === 'redGreen') {
@@ -40,7 +40,7 @@ export class StockItem extends vscode.TreeItem {
       }
     } else {
       this.description = '--';
-      this.tooltip = `${code}\n未获取到数据`;
+      this.tooltip = `${code}\nNo data available`;
     }
   }
 }

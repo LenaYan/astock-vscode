@@ -2,9 +2,9 @@ import * as https from 'https';
 import { StockQuote } from './types';
 
 /**
- * 将用户输入的股票代码标准化为带市场前缀的小写代码。
- * 例：'600519' → 'sh600519', 'SZ000858' → 'sz000858'
- * 无法识别时返回 null。
+ * Normalize user input into a lowercase stock code with market prefix.
+ * Example: '600519' -> 'sh600519', 'SZ000858' -> 'sz000858'
+ * Returns null when the input cannot be recognized.
  */
 export function normalizeCode(input: string): string | null {
   const trimmed = input.trim().toLowerCase();
@@ -21,9 +21,9 @@ export function normalizeCode(input: string): string | null {
 }
 
 /**
- * 解析新浪财经 API 的 GBK 文本响应。
- * 每行格式：var hq_str_sh600519="字段0,字段1,...";
- * 字段索引：0=名称, 2=昨收, 3=当前价
+ * Parse the GBK text response returned by the Sina Finance API.
+ * Each line is formatted as: var hq_str_sh600519="field0,field1,...";
+ * Field indexes: 0=name, 2=previous close, 3=current price
  */
 export function parseResponse(body: string): Map<string, StockQuote> {
   const result = new Map<string, StockQuote>();
@@ -52,8 +52,8 @@ export function parseResponse(body: string): Map<string, StockQuote> {
 }
 
 /**
- * 从新浪财经 API 批量拉取股票行情。
- * 失败时静默返回空 Map（调用方保留上次缓存数据）。
+ * Fetch stock quotes in batch from the Sina Finance API.
+ * Returns an empty Map on failure so callers can keep cached data.
  */
 export function fetchQuotes(codes: string[]): Promise<Map<string, StockQuote>> {
   return new Promise((resolve) => {

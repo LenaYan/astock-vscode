@@ -20,7 +20,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand('astock.addStock', async () => {
       const input = await vscode.window.showInputBox({
-        prompt: '输入股票代码，如 600519 或 sh600519',
+        prompt: 'Enter a stock code, for example 600519 or sh600519',
         placeHolder: '600519',
       });
       if (!input) return;
@@ -28,13 +28,13 @@ export function activate(context: vscode.ExtensionContext): void {
       const code = normalizeCode(input);
       if (!code) {
         vscode.window.showErrorMessage(
-          '无效的股票代码：请输入 6 位数字代码（如 600519）或带市场前缀的代码（如 sh600519、sz000858、bj430047）'
+          'Invalid stock code. Enter a 6-digit code such as 600519, or a market-prefixed code such as sh600519, sz000858, or bj430047.'
         );
         return;
       }
 
       if (storage.has(code)) {
-        vscode.window.showWarningMessage(`${code} 已在自选列表中`);
+        vscode.window.showWarningMessage(`${code} is already in the watchlist`);
         return;
       }
 

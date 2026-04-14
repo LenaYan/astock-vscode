@@ -6,7 +6,7 @@ import { DataTransfer, DataTransferItem } from '../src/__mocks__/vscode';
 jest.mock('../src/StockService', () => ({
   fetchQuotes: jest.fn().mockResolvedValue(new Map([
     ['sh600519', {
-      code: 'sh600519', name: '贵州茅台', currentPrice: 1720.0,
+      code: 'sh600519', name: 'Kweichow Moutai', currentPrice: 1720.0,
       change: 22.0, changePercent: 1.2956, updatedAt: Date.now(),
     }],
   ])),
@@ -30,7 +30,7 @@ describe('StockTreeProvider', () => {
     jest.clearAllMocks();
   });
 
-  it('getChildren 返回每个 watchlist 代码对应的 StockItem', () => {
+  it('returns a StockItem for each code in the watchlist', () => {
     const storage = makeStorage(['sh600519', 'sz000858']);
     const provider = new StockTreeProvider(storage);
     const items = provider.getChildren();
@@ -40,23 +40,23 @@ describe('StockTreeProvider', () => {
     expect(items[1].code).toBe('sz000858');
   });
 
-  it('getChildren 在 cache 有数据时传入 quote', async () => {
+  it('passes quote data when the cache contains an entry', async () => {
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
     await provider.refresh();
     const items = provider.getChildren();
     expect(items[0].quote).not.toBeNull();
-    expect(items[0].quote?.name).toBe('贵州茅台');
+    expect(items[0].quote?.name).toBe('Kweichow Moutai');
   });
 
-  it('getChildren 在 cache 无数据时 quote 为 null', () => {
+  it('uses a null quote when the cache has no data', () => {
     const storage = makeStorage(['sz999999']);
     const provider = new StockTreeProvider(storage);
     const items = provider.getChildren();
     expect(items[0].quote).toBeNull();
   });
 
-  it('refresh 调用 fetchQuotes 并填充 cache', async () => {
+  it('calls fetchQuotes and fills the cache on refresh', async () => {
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
     await provider.refresh();
@@ -65,14 +65,14 @@ describe('StockTreeProvider', () => {
     expect(items[0].quote?.currentPrice).toBe(1720.0);
   });
 
-  it('refresh 在 watchlist 为空时不调用 fetchQuotes', async () => {
+  it('does not call fetchQuotes when the watchlist is empty', async () => {
     const storage = makeStorage([]);
     const provider = new StockTreeProvider(storage);
     await provider.refresh();
     expect(fetchQuotes).not.toHaveBeenCalled();
   });
 
-  it('refresh 触发 onDidChangeTreeData 事件', async () => {
+  it('fires onDidChangeTreeData during refresh', async () => {
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
     const listener = jest.fn();
@@ -81,7 +81,7 @@ describe('StockTreeProvider', () => {
     expect(listener).toHaveBeenCalled();
   });
 
-  it('startAutoRefresh 立即调用 refresh', async () => {
+  it('calls refresh immediately when auto refresh starts', async () => {
     jest.useFakeTimers();
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
@@ -92,7 +92,7 @@ describe('StockTreeProvider', () => {
     jest.useRealTimers();
   });
 
-  it('stopAutoRefresh 停止定时器', () => {
+  it('stops the timer in stopAutoRefresh', () => {
     jest.useFakeTimers();
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
@@ -104,7 +104,7 @@ describe('StockTreeProvider', () => {
     jest.useRealTimers();
   });
 
-  it('startAutoRefresh 二次调用不重复创建定时器', () => {
+  it('does not create a duplicate timer when startAutoRefresh is called twice', () => {
     jest.useFakeTimers();
     const storage = makeStorage(['sh600519']);
     const provider = new StockTreeProvider(storage);
@@ -117,7 +117,7 @@ describe('StockTreeProvider', () => {
     jest.useRealTimers();
   });
 
-  it('handleDrag 将代码数组写入 DataTransfer', () => {
+  it('writes dragged codes into the DataTransfer object', () => {
     const storage = makeStorage();
     const provider = new StockTreeProvider(storage);
     const dt = new DataTransfer();
@@ -128,7 +128,7 @@ describe('StockTreeProvider', () => {
     expect((transferred as DataTransferItem).value).toEqual(['sh600519']);
   });
 
-  it('handleDrop 将拖拽项插入目标位置之前', async () => {
+  it('inserts dragged items before the target position on drop', async () => {
     const storage = makeStorage(['sh600519', 'sz000858', 'sz300750']);
     const provider = new StockTreeProvider(storage);
     const dt = new DataTransfer();
@@ -138,7 +138,7 @@ describe('StockTreeProvider', () => {
     expect(storage.reorder).toHaveBeenCalledWith(['sz300750', 'sh600519', 'sz000858']);
   });
 
-  it('handleDrop target 为 undefined 时追加到末尾', async () => {
+  it('appends dragged items when the drop target is undefined', async () => {
     const storage = makeStorage(['sh600519', 'sz000858']);
     const provider = new StockTreeProvider(storage);
     const dt = new DataTransfer();
