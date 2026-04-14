@@ -73,6 +73,7 @@ export function fetchQuotes(codes: string[]): Promise<Map<string, StockQuote>> {
       (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('error', () => resolve(new Map()));
         res.on('end', () => {
           try {
             const buffer = Buffer.concat(chunks);

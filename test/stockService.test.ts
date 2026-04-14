@@ -33,7 +33,7 @@ describe('normalizeCode', () => {
     expect(normalizeCode('BJ838202')).toBe('bj838202');
   });
 
-  it('位数不足5位返回null', () => {
+  it('位数不足6位返回null', () => {
     expect(normalizeCode('12345')).toBeNull();
   });
 
