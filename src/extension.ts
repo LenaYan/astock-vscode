@@ -28,7 +28,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const code = normalizeCode(input);
       if (!code) {
         vscode.window.showErrorMessage(
-          '无效的股票代码：请输入 6 位数字代码（如 600519）或带市场前缀的代码（如 sh600519、sz000858）'
+          '无效的股票代码：请输入 6 位数字代码（如 600519）或带市场前缀的代码（如 sh600519、sz000858、bj430047）'
         );
         return;
       }
