@@ -14,7 +14,8 @@
 ## 功能需求
 
 - 在 VS Code 活动栏新增"A股行情"面板（TreeView）
-- 列表每行显示：股票名称、股票代码、当前价格、涨跌幅（涨红跌绿）
+- 列表每行显示：股票名称、股票代码、当前价格、涨跌幅
+- 颜色主题配置：支持"红涨绿跌"和"默认文字颜色"两种模式
 - 添加股票：输入 6 位代码（自动识别沪深北市场）或带前缀代码（如 `sh600519`）
 - 删除股票：悬停时出现 inline 删除按钮
 - 拖拽排序：手动调整自选股顺序，持久化保存
@@ -139,7 +140,9 @@ changePercent = (currentPrice - closePrice) / closePrice * 100
 
 - `label`：股票名称（数据未加载时显示代码）
 - `description`：`1820.00  +2.35%`（文字前缀 `+`/`-` 表示方向）
-- `iconPath`：`new ThemeIcon('circle-filled', new ThemeColor('charts.red'))` 涨时红点，`ThemeColor('charts.green')` 跌时绿点，平盘灰点
+- `iconPath`：由颜色主题配置决定：
+  - **红涨绿跌模式**：`ThemeIcon('circle-filled', ThemeColor('charts.red'))` 涨，`ThemeColor('charts.green')` 跌，灰色平盘
+  - **默认文字颜色模式**：不设置 iconPath（使用默认图标），仅靠 `+`/`-` 前缀区分方向
 - `tooltip`：最后更新时间
 - inline 按钮：`trash` 图标，仅悬停时显示，点击删除
 
@@ -179,6 +182,23 @@ changePercent = (currentPrice - closePrice) / closePrice * 100
 | 代码格式无效 | `showErrorMessage` 提示格式要求 |
 | API 返回空（退市/不存在） | 显示代码 + `--` 价格，tooltip 提示"未获取到数据" |
 | 插件停用 | 清除 `setInterval`，无内存泄漏 |
+
+---
+
+## VS Code 配置项
+
+在 `package.json` 的 `contributes.configuration` 中声明，用户可通过 VS Code 设置界面修改：
+
+| 配置键 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| `astock.colorTheme` | `enum` | `"redGreen"` | 颜色主题：`"redGreen"`（红涨绿跌）或 `"plain"`（默认文字颜色） |
+
+**读取方式：**
+```typescript
+const theme = vscode.workspace.getConfiguration('astock').get<string>('colorTheme', 'redGreen');
+```
+
+配置变更时监听 `vscode.workspace.onDidChangeConfiguration`，自动触发 TreeView 刷新（重新渲染所有 TreeItem 图标）。
 
 ---
 
