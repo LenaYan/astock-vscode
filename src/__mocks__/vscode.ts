@@ -15,7 +15,7 @@ export enum TreeItemCollapsibleState {
 export class TreeItem {
   description?: string;
   iconPath?: ThemeIcon;
-  tooltip?: string;
+  tooltip?: string | MarkdownString;
   contextValue?: string;
   constructor(
     public label: string,
