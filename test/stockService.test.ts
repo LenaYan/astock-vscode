@@ -29,6 +29,10 @@ describe('normalizeCode', () => {
     expect(normalizeCode('sz000858')).toBe('sz000858');
   });
 
+  it('带bj前缀大写转小写', () => {
+    expect(normalizeCode('BJ838202')).toBe('bj838202');
+  });
+
   it('位数不足5位返回null', () => {
     expect(normalizeCode('12345')).toBeNull();
   });
