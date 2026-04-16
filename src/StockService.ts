@@ -1,5 +1,5 @@
 import * as https from 'https';
-import { StockQuote } from './types';
+import { StockQuote, StockSuggestion } from './types';
 
 /**
  * Normalize user input into a lowercase stock code with market prefix.
@@ -52,6 +52,37 @@ export function parseResponse(body: string): Map<string, StockQuote> {
 }
 
 /**
+ * Parse the GBK suggest response from Sina Finance.
+ * Response format:
+ *   var suggestvalue="name,market,numCode,fullCode,pinyin,...;...";
+ */
+export function parseSuggestResponse(body: string): StockSuggestion[] {
+  const match = body.match(/var\s+suggest\w*="([^"]*)";/);
+  if (!match || !match[1].trim()) return [];
+
+  const suggestions: StockSuggestion[] = [];
+  const seen = new Set<string>();
+
+  for (const row of match[1].split(';')) {
+    if (!row.trim()) continue;
+    const fields = row.split(',');
+    if (fields.length < 4) continue;
+
+    const name = fields[0]?.trim() ?? '';
+    const code = fields[3]?.trim().toLowerCase() ?? '';
+    const pinyin = fields[4]?.trim().toLowerCase() ?? '';
+
+    if (!name || !/^(sh|sz|bj)\d{6}$/.test(code)) continue;
+    if (seen.has(code)) continue;
+
+    seen.add(code);
+    suggestions.push({ code, name, pinyin });
+  }
+
+  return suggestions;
+}
+
+/**
  * Fetch stock quotes in batch from the Sina Finance API.
  * Returns an empty Map on failure so callers can keep cached data.
  */
@@ -86,6 +117,47 @@ export function fetchQuotes(codes: string[]): Promise<Map<string, StockQuote>> {
       }
     );
     req.on('error', () => resolve(new Map()));
+    req.end();
+  });
+}
+
+/**
+ * Search stock suggestions by Chinese name or pinyin keyword.
+ */
+export function fetchSuggestions(keyword: string): Promise<StockSuggestion[]> {
+  return new Promise((resolve) => {
+    const key = keyword.trim();
+    if (!key) {
+      resolve([]);
+      return;
+    }
+
+    const url = `https://suggest3.sinajs.cn/suggest/type=11,12,13,14,15&key=${encodeURIComponent(key)}`;
+    const req = https.get(
+      url,
+      {
+        headers: {
+          Referer: 'https://finance.sina.com.cn',
+          'User-Agent': 'Mozilla/5.0',
+        },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('error', () => resolve([]));
+        res.on('end', () => {
+          try {
+            const buffer = Buffer.concat(chunks);
+            const body = new TextDecoder('gbk').decode(buffer);
+            resolve(parseSuggestResponse(body));
+          } catch {
+            resolve([]);
+          }
+        });
+      }
+    );
+
+    req.on('error', () => resolve([]));
     req.end();
   });
 }

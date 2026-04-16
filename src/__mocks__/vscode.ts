@@ -52,6 +52,46 @@ export class MarkdownString {
   constructor(public value: string) {}
 }
 
+export interface QuickPickItem {
+  label: string;
+  description?: string;
+  detail?: string;
+  picked?: boolean;
+  alwaysShow?: boolean;
+}
+
+export class QuickPick<T extends QuickPickItem> {
+  placeholder: string | undefined = undefined;
+  title: string | undefined = undefined;
+  items: T[] = [];
+  busy = false;
+  selectedItems: readonly T[] = [];
+  value = '';
+
+  private _changeValueListeners: Array<(v: string) => void> = [];
+  private _acceptListeners: Array<() => void> = [];
+  private _hideListeners: Array<() => void> = [];
+
+  onDidChangeValue = (listener: (v: string) => void): { dispose: () => void } => {
+    this._changeValueListeners.push(listener);
+    return { dispose: () => {} };
+  };
+  onDidAccept = (listener: () => void): { dispose: () => void } => {
+    this._acceptListeners.push(listener);
+    return { dispose: () => {} };
+  };
+  onDidHide = (listener: () => void): { dispose: () => void } => {
+    this._hideListeners.push(listener);
+    return { dispose: () => {} };
+  };
+
+  show(): void {}
+  hide(): void {
+    this._hideListeners.forEach((l) => l());
+  }
+  dispose(): void {}
+}
+
 export const workspace = {
   getConfiguration: jest.fn().mockReturnValue({
     get: jest.fn().mockReturnValue('redGreen'),
@@ -63,4 +103,6 @@ export const window = {
   showInputBox: jest.fn(),
   showWarningMessage: jest.fn(),
   showErrorMessage: jest.fn(),
+  showQuickPick: jest.fn(),
+  createQuickPick: jest.fn().mockImplementation(() => new QuickPick()),
 };

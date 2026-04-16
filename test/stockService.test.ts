@@ -1,4 +1,4 @@
-import { normalizeCode, parseResponse } from '../src/StockService';
+import { normalizeCode, parseResponse, parseSuggestResponse } from '../src/StockService';
 
 describe('normalizeCode', () => {
   it('infers Shanghai market for 6-digit codes starting with 6', () => {
@@ -94,5 +94,44 @@ describe('parseResponse', () => {
     const moutai = result.get('sh600519')!;
     expect(moutai.updatedAt).toBeGreaterThanOrEqual(before);
     expect(moutai.updatedAt).toBeLessThanOrEqual(after);
+  });
+});
+
+describe('parseSuggestResponse', () => {
+  it('parses suggestions with code, name, and pinyin', () => {
+    const sample =
+      'var suggestvalue="贵州茅台,11,600519,sh600519,guizhoumaotai,,贵州茅台,99,1,ESG,,,;永茂泰,11,605208,sh605208,yongmaotai,,永茂泰,99,1,,,";';
+    const result = parseSuggestResponse(sample);
+
+    expect(result).toEqual([
+      {
+        code: 'sh600519',
+        name: '贵州茅台',
+        pinyin: 'guizhoumaotai',
+      },
+      {
+        code: 'sh605208',
+        name: '永茂泰',
+        pinyin: 'yongmaotai',
+      },
+    ]);
+  });
+
+  it('returns empty array for empty suggestion payload', () => {
+    expect(parseSuggestResponse('var suggestvalue="";')).toEqual([]);
+  });
+
+  it('skips invalid or duplicate codes', () => {
+    const sample =
+      'var suggestvalue="MockA,11,000001,sh600519,mocka,,MockA,99,1,,,;MockB,11,000002,badcode,mockb,,MockB,99,1,,,;MockC,11,000003,sh600519,mockc,,MockC,99,1,,,";';
+    const result = parseSuggestResponse(sample);
+
+    expect(result).toEqual([
+      {
+        code: 'sh600519',
+        name: 'MockA',
+        pinyin: 'mocka',
+      },
+    ]);
   });
 });

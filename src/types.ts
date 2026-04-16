@@ -6,3 +6,9 @@ export interface StockQuote {
   changePercent: number; // Percentage change, for example 2.35 means +2.35%
   updatedAt: number;     // Date.now()
 }
+
+export interface StockSuggestion {
+  code: string;   // Full code with market prefix, such as sh600519
+  name: string;   // Display name from suggest API
+  pinyin: string; // Pinyin or abbreviation from suggest API
+}
